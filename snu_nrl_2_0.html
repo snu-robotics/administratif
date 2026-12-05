@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SNU 로보틱스 NRL 2.0 : 사랑의 작대기 & 멀티 시그널</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bgDeep: '#080C18',
+            panelDark: '#111827',
+            neonRose: '#FF4D79',
+            elecCyan: '#22D3EE',
+            goldSignal: '#FBBF24',
+            emMed: '#34D399',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
+      background-color: #080C18; color: #F8FAFC;
+      font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+      word-break: keep-all; font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bg-tech-romance {
+      background-color: #080C18;
+      background-image:
+        radial-gradient(circle at 12% 12%, rgba(255, 77, 121, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 50% 88%, rgba(251, 191, 36, 0.08) 0%, transparent 42%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      background-attachment: fixed;
+    }
+    .glass-box {
+      background: rgba(17, 24, 39, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .prof-card {
+      background: rgba(17, 24, 39, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      transition: all 0.18s ease;
+    }
+    .prof-card:hover {
+      border-color: rgba(255, 77, 121, 0.55);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    /* 2인 사랑의 작대기 반응형 그리드 (모바일 가로 깨짐 ZERO) */
+    .love-stick-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+      gap: 0;
+      position: relative;
+      align-items: start;
+    }
+    @media (min-width: 768px) {
+      .love-stick-grid {
+        grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr);
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes dashMove {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .anim-dash {
+      stroke-dasharray: 7 5;
+      animation: dashMove 1.1s linear infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.06); }
+    }
+    .pulse-slot { animation: pulseRing 2s ease-in-out infinite; transform-origin: center; }
+  </style>
+</head>
+<body class="bg-tech-romance min-h-screen flex flex-col pb-12">
+
+  <!-- 폭죽 효과 캔버스 -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-40 bg-[#080C18]/90 backdrop-blur-xl border-b border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-neonRose via-pink-500 to-goldSignal flex items-center justify-center text-xl shadow-lg shadow-neonRose/25 shrink-0">
+            💘
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-neonRose/20 text-rose-300 border border-neonRose/30">SNU ROBOTICS · NRL 2.0</span>
+              <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 text-goldSignal border border-amber-400/30">인당 1.0억 + 공용 인프라 지원</span>
+            </div>
+            <h1 class="text-sm sm:text-lg font-black tracking-tight text-white truncate mt-0.5">
+              SNU 로보틱스 NRL 2.0 : <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonRose via-goldSignal to-elecCyan">사랑의 작대기 &amp; 멀티 시그널</span>
+            </h1>
+          </div>
+        </div>
+        <button id="btnOpenAddMobile" type="button" class="lg:hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-rose-200 shrink-0">
+          + 교수 추가
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between lg:justify-end gap-2">
+        <nav class="grid grid-cols-3 lg:flex bg-slate-900/95 p-1 rounded-2xl border border-slate-800 w-full lg:w-auto">
+          <button type="button" data-main-tab="match" class="main-tab px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold bg-gradient-to-r from-neonRose to-pink-600 text-white shadow truncate">
+            💘 작대기 &amp; 멀티 시그널
+          </button>
+          <button type="button" data-main-tab="db" class="main-tab px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-300 hover:text-white truncate">
+            📚 2~6인 융합 DB (15선)
+          </button>
+          <button type="button" data-main-tab="infra" class="main-tab px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-300 hover:text-white truncate">
+            🏗️ NRL 공용 인프라 안내
+          </button>
+        </nav>
+        <button id="btnOpenAddDesktop" type="button" class="hidden lg:inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-rose-200 transition active:scale-95 shrink-0">
+          <span>➕ 교수님 추가</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: 사랑의 작대기 & 멀티 시그널 매칭 워크스페이스      -->
+    <!-- ========================================================= -->
+    <section id="tabMatch" class="space-y-4">
+
+      <!-- 인원수 선택 바 (2인 | 3인 | 4인 | 5인 | 6인) -->
+      <div class="glass-box rounded-3xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-neonRose/20 text-rose-300 text-[10px] font-extrabold">규모 선택</span>
+            <h2 class="text-xs sm:text-sm font-extrabold text-white">참여 인원을 정하면 매칭 보드와 R&amp;D 예산·인프라 설계도가 즉시 변환됩니다!</h2>
+          </div>
+          <span class="text-[11px] font-extrabold text-goldSignal">💰 직접비: 인당 1.0억 × N명 + NRL 공용 인프라 무상 패키지</span>
+        </div>
+
+        <div id="headcountButtons" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+
+      <!-- 메인 2단 그리드: 좌측(작대기/멀티시그널 스테이지) + 우측(인원별 심층 융합 기획서) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- [좌측 패널] -->
+        <div class="lg:col-span-6 space-y-4 min-w-0">
+
+          <!-- (A) N === 2 : 클래식 1:1 사랑의 작대기 보드 -->
+          <div id="pane2Stick" class="glass-box rounded-3xl p-3 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+              <div>
+                <span class="text-[10px] font-extrabold text-neonRose uppercase tracking-wider">1:1 LOVE STICK MATCHING</span>
+                <h3 class="text-sm sm:text-base font-black text-white">💘 2인 사랑의 작대기 매칭 보드 (2.0억 + 인프라)</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btnRandomStick2" class="px-2.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-[11px] font-extrabold active:scale-95">🎲 랜덤 작대기</button>
+                <button type="button" id="btnBlindStick2" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold active:scale-95">🙈 블라인드 OFF</button>
+                <button type="button" id="btnResetStick2" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-bold active:scale-95">🔄 초기화</button>
+                <button type="button" id="btnResultModal2" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-neonRose to-goldSignal text-slate-950 text-[11px] font-black shadow active:scale-95">🎉 최종 커플 결과</button>
+              </div>
+            </div>
+
+            <!-- 작대기 조작 안내 배너 -->
+            <div id="stickGuideBanner" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] sm:text-xs text-slate-200 flex items-center justify-between gap-2">
+              <span>🏹 한쪽 교수님을 클릭한 뒤 반대편 교수님을 클릭하면 <strong>사랑의 작대기</strong>가 발사됩니다! 중앙 <strong>💘 배지</strong>를 누르면 우측 기획서가 열립니다.</span>
+            </div>
+
+            <!-- 2인 대표 커플 빠른 보기 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+              <span class="font-extrabold text-goldSignal shrink-0">⚡ 베스트 커플:</span>
+              <div id="quick2Presets" class="flex items-center gap-1.5 shrink-0"></div>
+            </div>
+
+            <!-- 좌우 컬럼 헤더 -->
+            <div class="love-stick-grid text-[10px] sm:text-xs font-extrabold text-center">
+              <div class="py-1.5 px-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 truncate">🦾 피지컬·공간 공학팀</div>
+              <div class="flex items-center justify-center text-goldSignal text-sm">💘</div>
+              <div class="py-1.5 px-2 rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 truncate">🧠 AI·메디컬·인문팀</div>
+            </div>
+
+            <!-- 2컬럼 카드 + 중앙 SVG 작대기 레인 -->
+            <div id="stickBoardWrap" class="love-stick-grid pt-1">
+              <div id="stickLeftCol" class="space-y-2 z-10"></div>
+              <div class="h-full relative pointer-events-none"></div>
+              <div id="stickRightCol" class="space-y-2 z-10"></div>
+              <svg id="stickSvg" class="absolute inset-0 w-full h-full pointer-events-none z-20 overflow-visible"></svg>
+            </div>
+          </div>
+
+          <!-- (B) N === 3, 4, 5, 6 : N인 멀티 시그널 스테이지 + 12인 선택 덱 -->
+          <div id="paneMultiSignal" class="hidden space-y-4">
+            <div class="glass-box rounded-3xl p-3 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div>
+                  <span id="multiBadgeSub" class="text-[10px] font-extrabold text-elecCyan uppercase tracking-wider">MULTI-SIGNAL NETWORK</span>
+                  <h3 id="multiStageHeading" class="text-sm sm:text-base font-black text-white">🔺 3인 삼각 시그널 작대기 보드</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnRandomMulti" class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-extrabold active:scale-95">
+                    🎲 랜덤 시그널 편성
+                  </button>
+                  <span id="multiCountBadge" class="px-2.5 py-1.5 rounded-xl bg-neonRose/20 border border-neonRose/40 text-rose-200 text-xs font-black">
+                    3 / 3명
+                  </span>
+                </div>
+              </div>
+
+              <!-- 해당 인원수 추천 프리셋 3선 -->
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <span class="text-[11px] font-extrabold text-goldSignal shrink-0">⚡ 추천 멀티 시그널:</span>
+                <div id="multiPresetBar" class="flex items-center gap-1.5 shrink-0"></div>
+              </div>
+
+              <!-- 다각형(삼각/사각/오각/육각) 멀티 시그널 작대기 SVG -->
+              <div class="w-full bg-[#060A14] rounded-2xl border border-slate-800 p-2 overflow-hidden">
+                <svg id="multiPolygonSvg" viewBox="0 0 580 400" class="w-full h-auto block select-none"></svg>
+              </div>
+
+              <!-- 미완성 시 자동 합류 버튼 / 안내 -->
+              <div id="multiHelperBar" class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 px-1"></div>
+            </div>
+
+            <!-- 12인 교수진 멀티 시그널 선택 덱 -->
+            <div class="glass-box rounded-3xl p-3 sm:p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs sm:text-sm font-extrabold text-white">👨‍🔬 NRL 2.0 교수진 로스터 (클릭하여 멀티 시그널 멤버 교체/투입)</h4>
+                <button type="button" id="btnEmptySquad" class="text-[11px] font-bold text-slate-400 hover:text-rose-300 underline">비우기</button>
+              </div>
+              <div id="multiRosterGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- [우측 패널] 인원수 맞춤형 R&D 기획서 + 인당 1억 예산표 + NRL 공용 인프라 -->
+        <div id="rightBlueprintPane" class="lg:col-span-6 lg:sticky lg:top-20 space-y-4 min-w-0">
+          <div id="blueprintCard" class="glass-box rounded-3xl p-4 sm:p-6 space-y-5"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: 2~6인 융합 과제 DB 아카이브 (15선)                 -->
+    <!-- ========================================================= -->
+    <section id="tabDb" class="hidden space-y-4">
+      <div class="glass-box rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-extrabold text-goldSignal uppercase tracking-wider">VERIFIED MULTI-SIGNAL ARCHIVE · 15 SCENARIOS</span>
+            <h2 class="text-lg sm:text-2xl font-black text-white mt-0.5">📚 2인~6인 검증 융합 과제 DB (15선)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              인원수별(2억~6억) 실제 연구실 입출력 인터페이스와 공용 인프라 매칭이 설계된 대표 시나리오입니다. 원클릭으로 매칭 보드에 불러올 수 있습니다.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-db-filter="ALL" class="db-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-neonRose text-white">전체 (15)</button>
+            <button type="button" data-db-filter="2" class="db-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">💘 2인·2억</button>
+            <button type="button" data-db-filter="3" class="db-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">🔺 3인·3억</button>
+            <button type="button" data-db-filter="4" class="db-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">💠 4인·4억</button>
+            <button type="button" data-db-filter="5" class="db-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">🌟 5인·5억</button>
+            <button type="button" data-db-filter="6" class="db-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">👑 6인·6억</button>
+          </div>
+        </div>
+      </div>
+      <div id="dbArchiveGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: NRL 2.0 6대 공용 연구 인프라 지원 안내             -->
+    <!-- ========================================================= -->
+    <section id="tabInfra" class="hidden space-y-4">
+      <div class="glass-box rounded-3xl p-4 sm:p-6 space-y-2">
+        <span class="text-[10px] font-extrabold text-elecCyan uppercase tracking-wider">NRL 2.0 SHARED INFRASTRUCTURE PACKAGES</span>
+        <h2 class="text-lg sm:text-2xl font-black text-white">🏗️ 참여 인원당 1.0억 원 현금 외 추가 제공되는 6대 공용 연구 인프라</h2>
+        <p class="text-xs sm:text-sm text-slate-300">
+          교수님들의 사랑의 작대기 및 멀티 시그널이 성사되면, 참여 도메인과 인원 규모에 맞춰 아래 국가연구소 핵심 장비·클러스터·임상실·전담 SE 인력이 현물 패키지로 자동 결합됩니다.
+        </p>
+      </div>
+      <div id="infraGuideGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- 모달 1: 2인 사랑의 작대기 최종 커플 발표 & 고독정식 모달 -->
+  <div id="modalStickResult" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5">
+    <div class="bg-[#0D1426] border border-slate-700 rounded-3xl w-full max-w-3xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-neonRose/20 to-goldSignal/15">
+        <div>
+          <span class="text-[10px] font-extrabold text-goldSignal uppercase">FINAL LOVE STICK REVEAL</span>
+          <h3 class="text-base sm:text-lg font-black text-white">🎉 사랑의 작대기 최종 매칭 결과 &amp; 고독정식 코너</h3>
+        </div>
+        <button type="button" data-close="modalStickResult" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+      <div id="modalStickResultBody" class="p-4 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 교수님 추가 모달 -->
+  <div id="modalAddProf" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5">
+    <div class="bg-[#0D1426] border border-slate-700 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-black text-white">➕ NRL 2.0 신규 교수님 합류</h3>
+        <button type="button" data-close="modalAddProf" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+      </div>
+      <form id="formAddProf" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="side" value="L" checked class="peer sr-only" />
+            <div class="p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-400 peer-checked:border-neonRose peer-checked:text-rose-200 text-center">좌측: 피지컬·공간팀</div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="side" value="R" class="peer sr-only" />
+            <div class="p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-400 peer-checked:border-elecCyan peer-checked:text-cyan-200 text-center">우측: AI·메디컬·인문팀</div>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">연구 도메인</label>
+            <select id="addDomain" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white">
+              <option value="BODY">🦾 바디·소재 (BODY)</option>
+              <option value="SPACE">🛰️ 공간·필드 (SPACE)</option>
+              <option value="BRAIN">🧠 피지컬AI (BRAIN)</option>
+              <option value="HUMAN">🩺 메디컬·인문 (HUMAN)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">교수님 성함</label>
+            <input id="addName" type="text" required placeholder="예: 한로봇" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">소속 학부/학과</label>
+          <input id="addDept" type="text" required placeholder="예: 기계공학부" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">전담 핵심 모듈</label>
+          <input id="addMod" type="text" required placeholder="예: 생체모사 초경량 구동기" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-300 mb-1">연계 입출력(I/O) 인터페이스 규격</label>
+          <input id="addIo" type="text" required placeholder="예: 1kHz 실시간 토크 피드백 스트림" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-neonRose to-pink-600 text-white text-xs font-extrabold shadow-lg">
+          매칭 보드에 즉시 추가하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 메시지 -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      // =====================================================================
+      // 1. 도메인 & 인원수별 메타 정의 ("성좌" 단어 완전 배제, 작대기 & 멀티시그널)
+      // =====================================================================
+      const DOM_STYLE = {
+        BODY:  { label: '바디·소재', color: '#FF4D79', pill: 'bg-rose-500/15 text-rose-300 border-rose-400/30', activeBorder: 'border-[#FF4D79] ring-2 ring-[#FF4D79]/40' },
+        SPACE: { label: '공간·필드', color: '#22D3EE', pill: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30', activeBorder: 'border-[#22D3EE] ring-2 ring-[#22D3EE]/40' },
+        BRAIN: { label: '피지컬AI', color: '#A855F7', pill: 'bg-purple-500/15 text-purple-300 border-purple-400/30', activeBorder: 'border-[#A855F7] ring-2 ring-[#A855F7]/40' },
+        HUMAN: { label: '메디컬·인문', color: '#34D399', pill: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30', activeBorder: 'border-[#34D399] ring-2 ring-[#34D399]/40' },
+      };
+
+      const MODE_CFG = {
+        2: { icon: '💘', btnTitle: '2인 사랑의 작대기', budgetText: '2억+인프라', badge: '2인 씨앗 작대기', stageTitle: '💘 2인 사랑의 작대기 (1:1 직결 매칭)' },
+        3: { icon: '🔺', btnTitle: '3인 삼각 시그널', budgetText: '3억+인프라', badge: '3인 삼각 시그널', stageTitle: '🔺 3인 삼각 멀티 시그널 (폐루프 순환 작대기)' },
+        4: { icon: '💠', btnTitle: '4인 사각 멀티시그널', budgetText: '4억+인프라', badge: '4인 사각 멀티시그널', stageTitle: '💠 4인 사각 멀티 시그널 (2×2 교차 작대기)' },
+        5: { icon: '🌟', btnTitle: '5인 오각 멀티시그널', budgetText: '5억+인프라', badge: '5인 오각 멀티시그널', stageTitle: '🌟 5인 오각 멀티 시그널 (전주기 5단계 작대기)' },
+        6: { icon: '👑', btnTitle: '6인 육각 멀티시그널', budgetText: '6억+인프라', badge: '6인 육각 플래그십', stageTitle: '👑 6인 육각 멀티 시그널 (원천3×실증3 대형 컨소시엄)' },
+      };
+
+      // =====================================================================
+      // 2. NRL 2.0 6대 공용 연구 인프라 DB (SHARED_INFRA)
+      // =====================================================================
+      const SHARED_INFRA = {
+        INFRA_FAB: {
+          id: 'INFRA_FAB', icon: '🔬', name: 'NRL 정밀·소프트 로봇 공용 팹',
+          spec: '다종소재 3D/4D 프린터, 레이저 마이크로 가공기, 액체금속 유연센서 패터닝 클린룸',
+          cond: '바디·소재(BODY) 교수진 참여 시 자동 배정',
+          benefit: '고가의 시작품 외주비 절감 및 주 단위 고속 하드웨어 리비전 지원 (연 1.8억 상당 현물)',
+        },
+        INFRA_GPU: {
+          id: 'INFRA_GPU', icon: '🖥️', name: '피지컬 AI H100/B200 GPU 클러스터 & Isaac Sim 서버',
+          spec: '초거대 VLA 파운데이션 모델 학습 노드 및 초병렬 물리 강화학습 시뮬레이션 클러스터',
+          cond: '피지컬AI(BRAIN) 또는 3D 비전 참여 시 자동 배정',
+          benefit: '전용 GPU 슬롯 우선 할당으로 Sim-to-Real 정책 학습 속도 10배 가속 (연 2.2억 상당)',
+        },
+        INFRA_FIELD: {
+          id: 'INFRA_FIELD', icon: '🏗️', name: '극한환경 비정형 필드 아레나 & 24ch 모션캡처 테스트베드',
+          spec: '붕괴·험지·분진·암흑 모사 실내외 테스트 트랙 및 Vicon 초정밀 광학 트래킹 룸',
+          cond: '공간·필드(SPACE) 참여 또는 3인 이상 통합 기구 검증 시 지원',
+          benefit: '실제 재난·건설 현장 투입 전 정밀 그라운드 트루스 반복 검증 제공 (연 1.5억 상당)',
+        },
+        INFRA_MED: {
+          id: 'INFRA_MED', icon: '🏥', name: '서울대병원-NRL 임상중개 모션분석실 & 공용 IRB 패스트트랙',
+          spec: '지면반력 포스플레이트, 무선 16ch 근전도(sEMG)·호흡대사 분석기, 임상 코디네이터 지원',
+          cond: '메디컬(노두현·김주한 교수) 참여 시 자동 배정',
+          benefit: '환자 대상 임상 유효성 평가지표 계측 및 병원 IRB 심의 기간 대폭 단축 (연 2.0억 상당)',
+        },
+        INFRA_HRI: {
+          id: 'INFRA_HRI', icon: '🏡', name: '인간-로봇 공존 리빙랩 & 인지·생체반응 평가 스튜디오',
+          spec: '스마트홈·협동공정 모사 리빙랩, 뇌파(EEG)·시선추적·심박변이도(HRV) 동기화 계측실',
+          cond: '인문·인지(정서연 교수) 또는 웨어러블 돌봄 시그널 성사 시 지원',
+          benefit: '로봇 착용·협업 시 인간의 심리적 신뢰도와 인지부하를 정량 입증 (연 1.2억 상당)',
+        },
+        INFRA_SE: {
+          id: 'INFRA_SE', icon: '🛠️', name: 'NRL 전담 시스템 통합 엔지니어(SE) & ROS2 표준 미들웨어단',
+          spec: '연구소 소속 전임 로보틱스 SW/HW 통합 엔지니어 파견 및 EtherCAT/ROS2 표준 보드 보급',
+          cond: '4인 이상 멀티 시그널 컨소시엄 구성 시 필수 추가 배정',
+          benefit: '연구실마다 다른 배선·전원·통신 주기를 단일 통합 로봇 플랫폼으로 직결 (연 1.6억 상당)',
+        },
+      };
+
+      // =====================================================================
+      // 3. 서울대 로보틱스 NRL 2.0 12인 교수진 데이터
+      // =====================================================================
+      const faculty = [
+        // Left ('L'): 피지컬 바디 · 소재 · 공간 · 필드 6인
+        { id: 'cho', side: 'L', domain: 'BODY', name: '조규진', dept: '기계공학부·연구소장', mod: '가변강성 소프트 메커니즘', io: '텐던·공압 유연 구동 프레임 (최대 45Nm)', plan: '가변강성 구동 모듈 시작품 제작 및 전담 연구원 인건비 (1.0억)' },
+        { id: 'park_yl', side: 'L', domain: 'BODY', name: '박용래', dept: '기계공학부', mod: '소프트 인공피부·웨어러블 슈트', io: '1kHz 다축 유연 스트레인·촉각 센서 스트림', plan: '액체금속 미세유체 센서 어레이 패터닝 및 슈트 통합 (1.0억)' },
+        { id: 'lee_hw', side: 'L', domain: 'BODY', name: '이호원', dept: '기계공학부', mod: '4D 프린팅·스마트 액추에이터', io: '센서-구동기 일체형 자극응답 마이크로 구조체', plan: '기능성 스마트소재 합성 및 정밀 적층제조 공정 개발 (1.0억)' },
+        { id: 'kim_ay', side: 'L', domain: 'SPACE', name: '김아영', dept: '기계공학부', mod: '극한환경 멀티모달 SLAM', io: 'LiDAR·열화상·레이더 결합 100Hz 6-DoF 위치맵', plan: '비정형 극한환경 멀티센서 팩 구축 및 SLAM 고도화 (1.0억)' },
+        { id: 'ahn_cb', side: 'L', domain: 'SPACE', name: '안창범', dept: '건설환경공학부', mod: '고위험 현장 디지털트윈·실증', io: '실시간 BIM 위험도 시맨틱 맵 & 현장 실증 트랙', plan: '건설·재난 디지털트윈 동기화 및 현장 실증 운영 (1.0억)' },
+        { id: 'park_js', side: 'L', domain: 'SPACE', name: '박재식', dept: '컴퓨터공학부·AI', mod: '초정밀 3D 형상·장면 복원', io: '실시간 고밀도 3D 가우시안 메쉬·포인트클라우드(60fps)', plan: '다중시점 초고속 3D 비전 복원 파이프라인 구축 (1.0억)' },
+
+        // Right ('R'): 피지컬 AI 두뇌 · 메디컬 · 인문인지 6인
+        { id: 'kwak_nj', side: 'R', domain: 'BRAIN', name: '곽노준', dept: '융합과학기술대학원', mod: '초경량 온디바이스 멀티모달 AI', io: '초저지연(<12ms) 양자화 엣지 비전 추론 텐서', plan: '멀티모달 신경망 경량화 및 임베디드 NPU 최적화 (1.0억)' },
+        { id: 'kim_ts', side: 'R', domain: 'BRAIN', name: '김태섭', dept: '데이터사이언스대학원', mod: 'Sim-to-Real 적응형 강화학습', io: '비선형 마찰·외란 온라인 적응 토크 제어 정책(500Hz)', plan: '대규모 강화학습 제어기 설계 및 Sim-to-Real 전이 실험 (1.0억)' },
+        { id: 'choi_jh', side: 'R', domain: 'BRAIN', name: '최종현', dept: '전기정보공학부', mod: '비전-언어-행동(VLA) 과업계획', io: '자연어 지시 기반 장기 작업 시퀀스 & 행동 토큰', plan: '로봇 체화형 VLA 파운데이션 모델 파인튜닝 연구 (1.0억)' },
+        { id: 'roh_dh', side: 'R', domain: 'HUMAN', name: '노두현', dept: '의학과·서울대병원', mod: '수술·보행재활 임상 프로토콜', io: '환자 관절 운동학 데이터 & 임상 안전·유효성 지표', plan: '임상 시험 프로토콜 설계 및 서울대병원 환자군 실증 (1.0억)' },
+        { id: 'kim_jh', side: 'R', domain: 'HUMAN', name: '김주한', dept: '의학과', mod: '생체·유전체 바이오마커 모델링', io: '개인별 신경·근육 회복 탄력성 예후 예측 스코어', plan: '다중 생체신호-임상유전체 통합 예후 예측 AI 개발 (1.0억)' },
+        { id: 'jung_sy', side: 'R', domain: 'HUMAN', name: '정서연', dept: '인문·사회·인지 연계', mod: '인간-로봇 상호작용·심리안전·윤리', io: '인지부하·신뢰도 정량 지수 & 윤리적 속도·거리 제약식', plan: '착용자·작업자 수용성 실험 및 로봇 안전 규범 수립 (1.0억)' },
+      ];
+
+      // =====================================================================
+      // 4. 15선 검증 멀티 시그널 DB (2인~6인 각 3선씩 완벽 구축)
+      // =====================================================================
+      const SIGNAL_DB = [
+        // [2인 · 2.0억 + 인프라]
+        {
+          id: 'S2_1', n: 2, track: 'PG2 휴먼·메디컬', score: 96, members: ['cho', 'roh_dh'],
+          title: '슬관절·수술 보조용 가변강성 소프트 메커니즘 임상 직결 검증',
+          chem: '💘 “로보틱스 연구소장님의 시그니처 유연 메커니즘과 서울대병원 정형외과 임상이 직통으로 만났다!”',
+          summary: '조규진 연구실의 와이어 기반 가변강성 관절을 노두현 교수팀의 환자 슬관절 보행 궤적에 1:1 직결하여, 디딤기에는 강력한 지지력을, 흔듦기에는 무저항 유연성을 구현합니다.',
+          detailSpec: '[조규진 출력] 보행 위상 연동 45Nm 가변강성 보조 토크 & 수동 안전 클러치 ⇄ [노두현 입력] 슬관절 내반 모멘트 감소율(>25%) 및 대사효율 15% 개선 6개월 급속 임상 PoC',
+          infras: ['INFRA_FAB', 'INFRA_MED'],
+        },
+        {
+          id: 'S2_2', n: 2, track: 'TC 원천코어', score: 95, members: ['park_yl', 'kim_ts'],
+          title: '액체금속 인공피부 촉각 피드백 기반 비선형 적응형 파지·보행 제어',
+          chem: '💘 “예민한 소프트 전자피부의 히스테리시스를 강화학습 두뇌가 실시간으로 감싸 안는 찰떡 커플!”',
+          summary: '박용래 연구실의 초박막 액체금속 유연 촉각센서 시계열 스트림을 김태섭 연구실의 온라인 적응형 강화학습에 직결해 센서 드리프트 없이 미학습 비정형 물체를 정밀 조작합니다.',
+          detailSpec: '[박용래 출력] 64ch 유연 압력·전단력 원시 텐서(1kHz SPI) ⇄ [김태섭 입력] 온라인 잠재상태 추정기 기반 미끄러짐 제로 파지 제어 정책 (계란·유리병 파지 성공률 98%)',
+          infras: ['INFRA_FAB', 'INFRA_GPU'],
+        },
+        {
+          id: 'S2_3', n: 2, track: 'PG1 극한현장', score: 95, members: ['kim_ay', 'kwak_nj'],
+          title: '분진·암흑 재난현장 극복용 초경량 엣지 비전-LiDAR 통합 SLAM',
+          chem: '💘 “한 치 앞도 안 보이는 농연 속에서 서로의 눈과 등대가 되어주는 극한 필드 시그널!”',
+          summary: '시각이 마비되는 화재·지하 현장에서 김아영 연구실의 열화상·레이더 SLAM과 곽노준 연구실의 10W급 온디바이스 경량 특징 추출 신경망을 단일 임베디드 보드에 결합합니다.',
+          detailSpec: '[곽노준 출력] INT8 양자화 열화상-비전 불변 특징점(8ms 추론) ⇄ [김아영 입력] 멀티센서 팩터 그래프 최적화 기반 농연 500m 주행 위치오차 0.3% 미만 달성',
+          infras: ['INFRA_GPU', 'INFRA_FIELD'],
+        },
+
+        // [3인 · 3.0억 + 인프라]
+        {
+          id: 'S3_1', n: 3, track: 'PG2 휴먼·메디컬', score: 97, members: ['cho', 'park_yl', 'roh_dh'],
+          title: '유연 구동-인공피부 센싱-서울대병원 임상검증 삼각 폐루프 재활 슈트',
+          chem: '🔺 “센서가 의도를 읽고 → 소프트 근육이 밀어주고 → 의사가 검증해 다시 조율하는 완벽한 의공 삼각관계!”',
+          summary: '박용래(유연 스트레인 센싱), 조규진(의복형 텐던 구동), 노두현(환자 보행 임상평가) 3개 연구실이 실시간 삼각 순환 루프를 이루어 착용 거부감 없는 초경량 재활 슈트를 완성합니다.',
+          detailSpec: '① [박용래→조규진] 피부 변형률로 보행 의도 1ms 선행 감지 → ② [조규진→노두현] 1.4kg급 유연 엑소슈트로 환자 보행 보조 → ③ [노두현→박용래] 근전도 피로도·보상동작 데이터로 센서·토크 타이밍 재보정',
+          infras: ['INFRA_FAB', 'INFRA_MED', 'INFRA_FIELD'],
+        },
+        {
+          id: 'S3_2', n: 3, track: 'TC 원천코어', score: 96, members: ['kim_ay', 'park_js', 'choi_jh'],
+          title: '3D 정밀복원-실시간 SLAM-언어추론(VLA) 결합 미지공간 자율탐색 삼각 시그널',
+          chem: '🔺 “길을 찾는 자(SLAM), 형태를 빚는 자(3D), 의미를 깨닫는 자(VLA)가 만난 공간지능 완전체!”',
+          summary: '거시적 주행(김아영)과 미시적 3D 형상복원(박재식), 자연어 과업 추론(최종현)을 하나의 삼각 폐루프로 묶어 처음 들어간 미지의 건물에서도 지시받은 물체를 찾아 조작합니다.',
+          detailSpec: '① [김아영→박재식] 100Hz 드리프트 제로 카메라/LiDAR 포즈 공급 → ② [박재식→최종현] 실시간 3D 오픈보캐뷸러리 장면 메쉬 생성 → ③ [최종현→김아영] VLA 의미 추론 기반 차기 최적 탐색 위치(NBV) 하달',
+          infras: ['INFRA_GPU', 'INFRA_FIELD'],
+        },
+        {
+          id: 'S3_3', n: 3, track: 'PG1 극한현장', score: 96, members: ['kim_ay', 'ahn_cb', 'kwak_nj'],
+          title: 'GPS 음영 고위험 건설현장 온디바이스 위험인지·자율순찰 삼각편대',
+          chem: '🔺 “통신 끊긴 지하 공사장도 문제없다! 측위·경량AI·건설BIM이 뭉친 현장 안전 수호단!”',
+          summary: '지하 건설현장에서 김아영 팀의 비정형 SLAM 위에서 곽노준 팀의 온디바이스 비전이 균열·화염·추락위험을 감지하고, 안창범 팀의 실시간 공정 BIM과 연동해 자율 순찰합니다.',
+          detailSpec: '① [김아영→곽노준] 모션블러 보정 공간태깅 영상 전달 → ② [곽노준→안창범] 엣지 NPU 실시간 위험 이벤트 패킷 전송 → ③ [안창범→김아영] 일일 공정 변화 반영 통행가능 구역 및 재순찰 루트 갱신',
+          infras: ['INFRA_GPU', 'INFRA_FIELD'],
+        },
+
+        // [4인 · 4.0억 + 인프라]
+        {
+          id: 'S4_1', n: 4, track: 'PG3 미래제조', score: 97, members: ['cho', 'park_yl', 'lee_hw', 'kim_ts'],
+          title: '스마트소재·인공피부·가변강성·강화학습 통합 모폴로지컬 인텔리전스 로봇핸드',
+          chem: '💠 “기계과 소프트로봇 3대장 총출동에 데이터사이언스 강화학습 두뇌가 얹어진 꿈의 사각 시그널!”',
+          summary: '조규진(가변강성 텐던)·이호원(4D 프린팅 관절)·박용래(고밀도 촉각피부)의 하드웨어 3축과 김태섭(다자유도 적응 강화학습) 제어부를 ROS2 통합 버스로 묶은 차세대 정밀 조작 핸드입니다.',
+          detailSpec: '[하드웨어·인지부: 조규진×이호원×박용래] 120채널 촉각 내장 하이브리드 소프트 핸드 일체 제작 ⇄ [지능·검증부: 김태섭×NRL SE] 비선형 마찰·대변형 온라인 보정 20자유도 인핸드 조작(In-hand Manipulation) 실증',
+          infras: ['INFRA_FAB', 'INFRA_GPU', 'INFRA_FIELD', 'INFRA_SE'],
+        },
+        {
+          id: 'S4_2', n: 4, track: 'PG2 휴먼·메디컬', score: 96, members: ['park_yl', 'kim_ts', 'roh_dh', 'jung_sy'],
+          title: '고령자 자립보행을 위한 신체적응·심리교감 일체형 소프트 돌봄슈트 실증',
+          chem: '💠 “몸에는 깃털처럼 맞고 마음까지 편안한 어르신 맞춤형 공학×의학×인지심리 사각 하모니!”',
+          summary: '박용래(웨어러블 슈트)·김태섭(걸음걸이 자동적응 AI)의 기술축과 노두현(임상 보행안전성)·정서연(고령자 심리수용성·인지부하 저감)의 인간축이 교차 검증하는 리빙랩 실증 과제입니다.',
+          detailSpec: '[하드웨어·제어부: 박용래×김태섭] 착용 3분 내 개인 보행패턴에 동조하는 소프트 보조 제어 ⇄ [임상·인문검증부: 노두현×정서연] 낙상위험 코호트 임상 검증 및 당황 제로 완만 토크 가드레일 확립',
+          infras: ['INFRA_FAB', 'INFRA_MED', 'INFRA_HRI', 'INFRA_SE'],
+        },
+        {
+          id: 'S4_3', n: 4, track: 'PG1 극한현장', score: 96, members: ['kim_ay', 'park_js', 'ahn_cb', 'kwak_nj'],
+          title: '대형 지하시설·플랜트 무인 진단을 위한 3D 디지털트윈-엣지AI 자율점검단',
+          chem: '💠 “어두운 지하 터널의 0.5mm 미세 균열까지 실시간 3D 도면으로 박제하는 사각 멀티시그널!”',
+          summary: '김아영(광역 SLAM)·박재식(서브밀리미터 3D 복원) 공간팀과 곽노준(초경량 결함탐지 AI)·안창범(구조안전 BIM 진단) 현장팀이 결합한 무인 인프라 정밀 진단 플랫폼입니다.',
+          detailSpec: '[공간복원부: 김아영×박재식] 플랜트·공동구 실시간 정밀 3D 메쉬 구축 ⇄ [지능·실증부: 곽노준×안창범] 온디바이스 부식·균열 자동 태깅 및 실제 대형 지하시설 현장 실증 트러블슈팅',
+          infras: ['INFRA_GPU', 'INFRA_FIELD', 'INFRA_SE'],
+        },
+
+        // [5인 · 5.0억 + 인프라]
+        {
+          id: 'S5_1', n: 5, track: 'PG2 휴먼·메디컬', score: 99, members: ['cho', 'park_yl', 'kim_ts', 'roh_dh', 'kim_jh'],
+          title: '바이오마커 예후예측과 임상운동학이 연동되는 자가적응 소프트 바이오닉 재활 플랫폼',
+          chem: '🌟 “유전체 예후부터 소프트 슈트 구동까지! 의대-공대-데이터사이언스가 완성한 5인 골든 펜타곤!”',
+          summary: '①조규진(유연 구동) → ②박용래(전신 촉각·고유감각) → ③김태섭(환자 적응형 강화학습) → ④노두현(서울대병원 정형외과 코호트) → ⑤김주한(유전체·염증 바이오마커 회복모델) 5단계 전주기 통합 과제입니다.',
+          detailSpec: '[1단계 바디: 조규진] 가변강성 슈트 → [2단계 센싱: 박용래] 유연 센서망 → [3단계 학습: 김태섭] 회복도 비례 보조력 자동 감량 제어 → [4단계 임상: 노두현] 병원 30례 실증 → [5단계 바이오: 김주한] 개인별 장기 재활 처방 모델 완결',
+          infras: ['INFRA_FAB', 'INFRA_GPU', 'INFRA_MED', 'INFRA_SE'],
+        },
+        {
+          id: 'S5_2', n: 5, track: 'PG1 극한현장', score: 98, members: ['cho', 'kim_ay', 'ahn_cb', 'kwak_nj', 'choi_jh'],
+          title: '붕괴·화재 극한현장 돌파형 변형 로봇 바디 및 온디바이스 공간-언어(VLA) 구조단',
+          chem: '🌟 “좁은 잔해 틈을 변신해서 파고들고 구조대원의 음성 지시로 생존자를 찾는 블록버스터 5인 시그널!”',
+          summary: '조규진(단면적 축소 변형바디), 김아영(농연 SLAM), 곽노준(온디바이스 생존자 탐지), 최종현(구조작전 VLA 플래너), 안창범(재난 붕괴 테스트베드 실증)이 결합된 극한 재난대응 플래그십입니다.',
+          detailSpec: '[1단계 바디: 조규진] 모핑 돌파 기구 → [2단계 공간: 김아영] 통신두절 SLAM → [3단계 엣지AI: 곽노준] 열화상 인명탐지 → [4단계 두뇌: 최종현] 자율 구조 시퀀스 계획 → [5단계 실증: 안창범] 고위험 붕괴 모사 현장 투입',
+          infras: ['INFRA_FAB', 'INFRA_GPU', 'INFRA_FIELD', 'INFRA_SE'],
+        },
+        {
+          id: 'S5_3', n: 5, track: 'PG3 미래제조', score: 98, members: ['park_yl', 'lee_hw', 'kwak_nj', 'kim_ts', 'jung_sy'],
+          title: '초근접 인간-로봇 공존 공장을 위한 프린터블 촉각피부·무충격 제어·심리안전 협동로봇',
+          chem: '🌟 “안전펜스 완전 철거! 사람 옆에서 부딪혀도 포근하고 작업자 눈치까지 챙기는 차세대 협동로봇 5인방!”',
+          summary: '이호원·박용래 팀이 로봇 팔 전신에 3D 프린팅 촉각 에어로스킨을 입히고, 곽노준·김태섭 팀이 작업자 손동작 선행 예측 및 순응 제어를 수행하며, 정서연 팀이 작업자 인지피로 제로 협업 규범을 정립합니다.',
+          detailSpec: '[1단계 소재: 이호원] 충격감쇠 4D 스킨 → [2단계 센싱: 박용래] 전신 근접·접촉 감지 → [3단계 비전: 곽노준] 작업자 의도 추론 → [4단계 제어: 김태섭] 즉각 유연 회피·협업 → [5단계 인문: 정서연] 심리안전 리빙랩 실증',
+          infras: ['INFRA_FAB', 'INFRA_GPU', 'INFRA_HRI', 'INFRA_SE'],
+        },
+
+        // [6인 · 6.0억 + 인프라]
+        {
+          id: 'S6_1', n: 6, track: 'PG2 휴먼·메디컬', score: 99, members: ['cho', 'park_yl', 'kwak_nj', 'kim_ts', 'roh_dh', 'jung_sy'],
+          title: '신체·인지·정서 전주기를 아우르는 인간중심 피지컬 AI 홈케어 웨어러블·휴머노이드 플래그십',
+          chem: '👑 “NRL 2.0 간판 타이틀 그대로! 원천기술 3거장과 실증·임상·윤리 3거장이 결합한 6억 메가 시그널!”',
+          summary: '원천코어 3인(조규진·박용래·김태섭)의 안전한 소프트 피지컬 AI 플랫폼과 실증확산 3인(곽노준·노두현·정서연)의 프라이버시 홈비전·병원임상·로봇윤리 거버넌스가 결합된 대표 플래그십입니다.',
+          detailSpec: '【원천코어 트랙 3.0억: 조규진·박용래·김태섭】 일상복형 근력보조 슈트 + 소프트 가사 매니퓰레이터 통합 개발 ⇄ 【실증확산 트랙 3.0억: 곽노준·노두현·정서연】 온디바이스 낙상예방 모니터링, 임상 100례 검증 및 ISO 인간중심 안전표준 제정',
+          infras: ['INFRA_FAB', 'INFRA_GPU', 'INFRA_MED', 'INFRA_HRI', 'INFRA_SE'],
+        },
+        {
+          id: 'S6_2', n: 6, track: 'PG1×PG3 융합', score: 99, members: ['cho', 'lee_hw', 'kim_ay', 'park_js', 'ahn_cb', 'choi_jh'],
+          title: '극한 재난·우주 모사 환경 현장 즉석 적층제조(In-situ Fab) 및 자율탐사·복구 메가 클러스터',
+          chem: '👑 “부서진 배관과 로봇 부품을 현장에서 직접 4D 프린팅해 고쳐 쓰는 SF급 무인 탐사·복구 어벤져스!”',
+          summary: '원천코어 3인(조규진 변형로봇·이호원 현장 적층제조·박재식 3D 손상스캔)과 필드실증 3인(김아영 극한SLAM·최종현 장기임무 VLA·안창범 극한인프라 실증)이 무인 현장 자가복구 생태계를 구축합니다.',
+          detailSpec: '【원천코어 트랙 3.0억: 조규진·이호원·박재식】 손상 부위 3D 역설계 및 즉석 스마트 패치·그리퍼 적층제조 ⇄ 【실증확산 트랙 3.0억: 김아영·최종현·안창범】 인간 접근불능 재난·우주모사 필드 장기 자율탐사·복구 실증 및 오픈 데이터셋 공개',
+          infras: ['INFRA_FAB', 'INFRA_GPU', 'INFRA_FIELD', 'INFRA_SE'],
+        },
+        {
+          id: 'S6_3', n: 6, track: 'PG2 휴먼·메디컬', score: 98, members: ['park_yl', 'kim_ay', 'kwak_nj', 'choi_jh', 'roh_dh', 'kim_jh'],
+          title: '병원-가정 연속 케어를 위한 공간인지·멀티모달 AI·생체정보 통합 스마트 메디컬 로보틱스',
+          chem: '👑 “서울대병원 병동 회진부터 퇴원 후 안방 재활까지 24시간 끊김 없이 돌보는 메디컬 AI 드림팀!”',
+          summary: '센싱·주행 트랙 3인(박용래 웨어러블·김아영 실내자율주행·곽노준 경량비전)과 의료·지능 트랙 3인(최종현 의료VLA·노두현 임상중재·김주한 유전체예후)이 병원-가정 연속 케어 루프를 완성합니다.',
+          detailSpec: '【원천코어 트랙 3.0억: 박용래·김아영·곽노준】 병동 자율주행 회진로봇 + 가정용 24h 생체·보행 라이프로그 수집 ⇄ 【실증확산 트랙 3.0억: 최종현·노두현·김주한】 유전체·임상 위험도 층화 기반 응급개입·맞춤 재활 코칭 실증',
+          infras: ['INFRA_FAB', 'INFRA_GPU', 'INFRA_MED', 'INFRA_SE'],
+        },
+      ];
+
+      // =====================================================================
+      // 5. 상태 변수 (초기 진입: 2인 사랑의 작대기 모드 + 3커플 기본 세팅)
+      // =====================================================================
+      let activeTab = 'match';
+      let currentN = 2; // 2 | 3 | 4 | 5 | 6
+
+      // 2인 사랑의 작대기 화살표 맵 { fromId: toId }
+      let stickMap = {
+        cho: 'roh_dh',      roh_dh: 'cho',       // 쌍방 커플 1
+        park_yl: 'kim_ts',  kim_ts: 'park_yl',   // 쌍방 커플 2
+        kim_ay: 'kwak_nj',  kwak_nj: 'kim_ay',   // 쌍방 커플 3
+        lee_hw: 'roh_dh',                        // 외사랑 화살표 1
+        choi_jh: 'ahn_cb',                       // 외사랑 화살표 2
+      };
+      let pendingShooterId = null; // 2인 모드에서 첫 번째로 클릭한 교수
+      let blindMode2 = false;
+      let inspectedPair2 = ['cho', 'roh_dh']; // 2인 모드 우측 기획서에 표시 중인 커플
+
+      // 3~6인 멀티 시그널에서 선택된 교수 배열
+      let multiSquad = ['cho', 'park_yl', 'roh_dh'];
+      let dbFilter = 'ALL';
+
+      // 유틸리티
+      function byId(id) { return faculty.find((f) => f.id === id); }
+
+      function toast(msg) {
+        const area = document.getElementById('toastContainer');
+        area.innerHTML = `<div class="px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-neonRose/60 text-white text-xs sm:text-sm font-extrabold shadow-2xl">${msg}</div>`;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => { area.innerHTML = ''; }, 2400);
+      }
+
+      function shootConfetti() {
+        const c = document.getElementById('confettiCanvas');
+        const ctx = c.getContext('2d');
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        const cols = ['#FF4D79', '#22D3EE', '#FBBF24', '#34D399', '#A855F7'];
+        const pts = Array.from({ length: 70 }, () => ({
+          x: c.width / 2 + (Math.random() - 0.5) * 180,
+          y: c.height * 0.35,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 9 - 3,
+          s: Math.random() * 6 + 4,
+          col: cols[Math.floor(Math.random() * cols.length)],
+          r: Math.random() * 360,
+        }));
+        let f = 0;
+        function step() {
+          f++; ctx.clearRect(0, 0, c.width, c.height);
+          pts.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.r += 7;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate((p.r * Math.PI) / 180);
+            ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
+            ctx.restore();
+          });
+          if (f < 80) requestAnimationFrame(step);
+          else ctx.clearRect(0, 0, c.width, c.height);
+        }
+        requestAnimationFrame(step);
+      }
+
+      // =====================================================================
+      // 6. 동적 공용 인프라 매칭 & R&D 블루프린트 생성 엔진 (15선 + 모든 커스텀 조합)
+      // =====================================================================
+      function matchSharedInfra(members) {
+        const n = members.length;
+        const doms = new Set(members.map((m) => m.domain));
+        const ids = new Set(members.map((m) => m.id));
+        const list = [];
+        if (doms.has('BODY')) list.push('INFRA_FAB');
+        if (doms.has('BRAIN') || ids.has('park_js')) list.push('INFRA_GPU');
+        if (doms.has('SPACE') || (n >= 3 && doms.has('BODY') && !ids.has('roh_dh'))) list.push('INFRA_FIELD');
+        if (ids.has('roh_dh') || ids.has('kim_jh')) list.push('INFRA_MED');
+        if (ids.has('jung_sy') || (ids.has('park_yl') && doms.has('HUMAN'))) list.push('INFRA_HRI');
+        if (n >= 4) list.push('INFRA_SE');
+        if (list.length < 2) {
+          if (!list.includes('INFRA_FAB')) list.push('INFRA_FAB');
+          if (!list.includes('INFRA_GPU')) list.push('INFRA_GPU');
+        }
+        return [...new Set(list)].map((k) => SHARED_INFRA[k]);
+      }
+
+      function generateBlueprint(memberIds, n) {
+        const members = memberIds.map(byId).filter(Boolean);
+        if (members.length < n) {
+          return { incomplete: true, members, needed: n - members.length, n };
+        }
+        const active = members.slice(0, n);
+        const sortedKey = active.map((m) => m.id).sort().join('|');
+        const dbHit = SIGNAL_DB.find((item) => item.n === n && [...item.members].sort().join('|') === sortedKey);
+
+        if (dbHit) {
+          return {
+            incomplete: false,
+            fromDb: true,
+            n,
+            track: dbHit.track,
+            score: dbHit.score,
+            title: dbHit.title,
+            chem: dbHit.chem,
+            summary: dbHit.summary,
+            detailSpec: dbHit.detailSpec,
+            infras: dbHit.infras.map((k) => SHARED_INFRA[k]),
+            members: active,
+          };
+        }
+
+        // 커스텀 조합일 때 실제 모듈·I/O 스펙을 엮어 인원수 맞춤형으로 정교하게 자동 생성
+        const domCount = new Set(active.map((m) => m.domain)).size;
+        const hasMed = active.some((m) => m.id === 'roh_dh' || m.id === 'kim_jh');
+        const hasField = active.some((m) => m.id === 'ahn_cb' || m.id === 'kim_ay');
+        const track = hasMed ? 'PG2 휴먼·메디컬' : (hasField ? 'PG1 극한현장' : (domCount >= 3 ? 'PG3 미래제조' : 'TC 원천코어'));
+        const score = Math.min(98, 86 + domCount * 3 + Math.min(n, 3));
+
+        const suffixByN = {
+          2: '1:1 직결 인터페이스 검증 씨앗 과제',
+          3: '삼각 시그널 폐루프 피드백 통합 연구',
+          4: '2×2 서브시스템 교차 실증 멀티시그널',
+          5: '5단계 전주기 피지컬 AI 통합 플랫폼',
+          6: '원천-실증 듀얼 트랙 메가 클러스터',
+        };
+        const title = `${active[0].mod} × ${active[1].mod} ${suffixByN[n]}`;
+        const chem = `${MODE_CFG[n].icon} “${active.map((m) => m.name).join('·')} 교수님의 시그널이 하나로 통했다! ${domCount}개 도메인이 맞물린 실전형 융합 조합!”`;
+        const summary = active.map((m, i) => `${m.name} 연구실(${m.mod})의 '${m.io}' 출력이 ${active[(i + 1) % n].name} 연구실과 직결`).slice(0, 3).join('되고, ') + `되어 총 ${n}.0억 원 직접비와 NRL 공용 인프라 위에서 유기적으로 구동됩니다.`;
+
+        let detailSpec = '';
+        if (n === 2) {
+          detailSpec = `[${active[0].name} 출력] ${active[0].io} ⇄ [${active[1].name} 입력] ${active[1].mod} 연동 제어 및 6개월 급속 벤치마크 PoC 검증`;
+        } else if (n === 3) {
+          detailSpec = `① [${active[0].name}→${active[1].name}] ${active[0].io} 전달 → ② [${active[1].name}→${active[2].name}] ${active[1].io} 구동/추론 → ③ [${active[2].name}→${active[0].name}] ${active[2].mod} 오차 환류 재보정 루프`;
+        } else if (n === 4) {
+          detailSpec = `[하드웨어·인지부: ${active[0].name}×${active[1].name}] ${active[0].mod} 및 ${active[1].mod} 결합 ⇄ [지능·실증부: ${active[2].name}×${active[3].name}] ${active[2].mod} 제어 및 ${active[3].mod} 현장 트러블슈팅`;
+        } else if (n === 5) {
+          detailSpec = active.map((m, idx) => `[${idx + 1}단계 ${m.name}] ${m.mod}`).join(' → ') + ' 전주기 파이프라인 통합 및 TRL 6 실증 진입';
+        } else {
+          detailSpec = `【원천코어 트랙 3.0억: ${active.slice(0, 3).map((m) => m.name).join('·')}】 핵심 하드웨어·AI 모델 개발 ⇄ 【실증확산 트랙 3.0억: ${active.slice(3, 6).map((m) => m.name).join('·')}】 임상·필드 실증 및 글로벌 오픈 벤치마크 구축`;
+        }
+
+        return {
+          incomplete: false,
+          fromDb: false,
+          n,
+          track,
+          score,
+          title,
+          chem,
+          summary,
+          detailSpec,
+          infras: matchSharedInfra(active),
+          members: active,
+        };
+      }
+
+      // =====================================================================
+      // 7. 상단 인원수 버튼 렌더링 (2인 ~ 6인)
+      // =====================================================================
+      function renderHeadcountButtons() {
+        const wrap = document.getElementById('headcountButtons');
+        wrap.innerHTML = [2, 3, 4, 5, 6].map((n) => {
+          const cfg = MODE_CFG[n];
+          const isAct = currentN === n;
+          return `
+            <button type="button" data-hc="${n}"
+              class="p-2.5 sm:p-3 rounded-2xl border text-left transition active:scale-95 ${
+                isAct
+                  ? 'bg-gradient-to-br from-neonRose/25 via-pink-600/15 to-slate-900 border-neonRose ring-2 ring-neonRose/40 shadow-lg'
+                  : 'bg-slate-900/85 border-slate-800 hover:border-slate-600'
+              } ${n === 6 ? 'col-span-2 sm:col-span-1' : ''}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs sm:text-sm font-black text-white">${cfg.icon} ${cfg.btnTitle}</span>
+              </div>
+              <div class="mt-1 flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isAct ? 'bg-goldSignal text-slate-950' : 'bg-slate-800 text-goldSignal'}">
+                  💰 ${cfg.budgetText}
+                </span>
+                ${isAct ? '<span class="text-[10px] font-extrabold text-rose-300">선택됨</span>' : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // =====================================================================
+      // 8. N === 2 : 2인 사랑의 작대기 보드 & 베지어 화살표 렌더링
+      // =====================================================================
+      function render2StickPane() {
+        const lefts = faculty.filter((f) => f.side === 'L');
+        const rights = faculty.filter((f) => f.side === 'R');
+
+        // 블라인드 버튼 상태
+        const blindBtn = document.getElementById('btnBlindStick2');
+        blindBtn.textContent = blindMode2 ? '🙈 블라인드 ON' : '🙈 블라인드 OFF';
+        blindBtn.className = blindMode2
+          ? 'px-2.5 py-1.5 rounded-xl bg-neonRose text-white text-[11px] font-extrabold active:scale-95'
+          : 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold active:scale-95';
+
+        // 가이드 배너
+        const banner = document.getElementById('stickGuideBanner');
+        if (pendingShooterId) {
+          const shooter = byId(pendingShooterId);
+          banner.innerHTML = `<span class="text-rose-200 font-bold">💘 <strong>${shooter.name} 교수님</strong> 선택됨! 사랑의 작대기를 보낼 <strong>반대편 교수님</strong>을 클릭하세요! (취소하려면 다시 클릭)</span>`;
+        } else {
+          banner.innerHTML = `<span>🏹 교수님 카드를 클릭한 뒤 반대편 파트너를 클릭하면 <strong>사랑의 작대기</strong>가 연결됩니다! 중앙 <strong>💘 하트</strong>를 누르면 우측 기획서가 갱신됩니다.</span>`;
+        }
+
+        // 베스트 2인 프리셋 버튼
+        const presets2 = SIGNAL_DB.filter((d) => d.n === 2);
+        const curPairKey = [...inspectedPair2].sort().join('|');
+        document.getElementById('quick2Presets').innerHTML = presets2.map((p) => {
+          const names = p.members.map((id) => byId(id)?.name).join('↔');
+          const active = [...p.members].sort().join('|') === curPairKey;
+          return `
+            <button type="button" data-pair-preset="${p.members.join(',')}"
+              class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${
+                active ? 'bg-neonRose/25 border-neonRose text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+              }">
+              💘 ${names}
+            </button>
+          `;
+        }).join('');
+
+        function cardHtml(p) {
+          const dom = DOM_STYLE[p.domain];
+          const targetId = stickMap[p.id];
+          const isMutual = targetId && stickMap[targetId] === p.id;
+          const isShooter = pendingShooterId === p.id;
+          const isInspected = inspectedPair2.includes(p.id);
+
+          let cls = 'border-slate-800';
+          if (isShooter) cls = 'border-neonRose ring-2 ring-neonRose bg-rose-950/40';
+          else if (isInspected) cls = 'border-goldSignal ring-1 ring-goldSignal/60 bg-slate-900/95';
+          else if (!blindMode2 && isMutual) cls = 'border-neonRose/60 bg-rose-950/15';
+
+          let statusTag = '';
+          if (targetId) {
+            statusTag = blindMode2
+              ? `<span class="text-[10px] font-bold text-rose-300">🔒시그널완료</span>`
+              : `<span class="text-[10px] font-extrabold ${isMutual ? 'text-goldSignal' : 'text-cyan-300'}">${isMutual ? '💘' : '→'}${byId(targetId)?.name}</span>`;
+          }
+
+          return `
+            <div data-stick-prof="${p.id}" class="prof-card rounded-2xl p-2.5 sm:p-3 cursor-pointer select-none ${cls}">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-extrabold border ${dom.pill} truncate">${dom.label}</span>
+                ${statusTag}
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${p.name} <span class="text-[10px] font-normal text-slate-400">${p.dept.split('·')[0]}</span></div>
+              <div class="text-[10px] sm:text-[11px] text-slate-300 truncate mt-0.5">${p.mod}</div>
+            </div>
+          `;
+        }
+
+        document.getElementById('stickLeftCol').innerHTML = lefts.map(cardHtml).join('');
+        document.getElementById('stickRightCol').innerHTML = rights.map(cardHtml).join('');
+
+        requestAnimationFrame(draw2StickArrows);
+      }
+
+      function draw2StickArrows() {
+        if (currentN !== 2 || activeTab !== 'match') return;
+        const svg = document.getElementById('stickSvg');
+        const wrap = document.getElementById('stickBoardWrap');
+        if (!svg || !wrap) return;
+
+        const wRect = wrap.getBoundingClientRect();
+        if (wRect.width === 0) return;
+        svg.setAttribute('viewBox', `0 0 ${wRect.width} ${wRect.height}`);
+
+        if (blindMode2) {
+          const cx = wRect.width / 2;
+          const cy = wRect.height / 2;
+          svg.innerHTML = `
+            <rect x="${cx - 26}" y="${cy - 22}" width="52" height="44" rx="14" fill="#111827" stroke="#FF4D79" stroke-width="1.8" />
+            <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18">🙈</text>
+          `;
+          return;
+        }
+
+        let defs = `
+          <defs>
+            <linearGradient id="mutualStickGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FF4D79" />
+              <stop offset="50%" stop-color="#FBBF24" />
+              <stop offset="100%" stop-color="#22D3EE" />
+            </linearGradient>
+            <marker id="cyanArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9.5 5 L 0 8.5 z" fill="#22D3EE" />
+            </marker>
+          </defs>
+        `;
+
+        function anchorOf(id) {
+          const el = wrap.querySelector(`[data-stick-prof="${id}"]`);
+          if (!el) return null;
+          const p = byId(id);
+          const r = el.getBoundingClientRect();
+          return {
+            x: p.side === 'L' ? (r.right - wRect.left) : (r.left - wRect.left),
+            y: (r.top - wRect.top) + r.height / 2,
+          };
+        }
+
+        let body = '';
+        const drawnMutual = new Set();
+
+        Object.entries(stickMap).forEach(([fromId, toId]) => {
+          if (!toId) return;
+          const a = anchorOf(fromId);
+          const b = anchorOf(toId);
+          if (!a || !b) return;
+          const mutual = stickMap[toId] === fromId;
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2;
+
+          if (mutual) {
+            const key = [fromId, toId].sort().join('|');
+            if (drawnMutual.has(key)) return;
+            drawnMutual.add(key);
+            const isInspected = [...inspectedPair2].sort().join('|') === key;
+            body += `
+              <path d="M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}"
+                fill="none" stroke="url(#mutualStickGrad)" stroke-width="${isInspected ? '4.4' : '3.0'}" stroke-linecap="round" />
+              <g class="cursor-pointer pointer-events-auto" data-heart-pair="${fromId},${toId}">
+                <circle cx="${mx}" cy="${my}" r="${isInspected ? '14' : '11.5'}" fill="#0F172A" stroke="${isInspected ? '#FBBF24' : '#FF4D79'}" stroke-width="2" />
+                <text x="${mx}" y="${my + 4.5}" text-anchor="middle" font-size="11.5">💘</text>
+              </g>
+            `;
+          } else {
+            body += `
+              <path d="M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}"
+                fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-opacity="0.72" class="anim-dash" marker-end="url(#cyanArrow)" />
+            `;
+          }
+        });
+
+        svg.innerHTML = defs + body;
+      }
+
+      // =====================================================================
+      // 9. N === 3, 4, 5, 6 : N인 멀티 시그널 다각형 작대기 SVG + 로스터 덱
+      // =====================================================================
+      function renderMultiSignalPane() {
+        const cfg = MODE_CFG[currentN];
+        document.getElementById('multiStageHeading').textContent = cfg.stageTitle;
+        document.getElementById('multiCountBadge').textContent = `${multiSquad.length} / ${currentN}명`;
+
+        // 추천 프리셋 3선
+        const presets = SIGNAL_DB.filter((d) => d.n === currentN);
+        const curKey = [...multiSquad].sort().join('|');
+        document.getElementById('multiPresetBar').innerHTML = presets.map((p, idx) => {
+          const names = p.members.map((id) => byId(id)?.name).join('·');
+          const active = [...p.members].sort().join('|') === curKey;
+          return `
+            <button type="button" data-multi-preset="${p.id}"
+              class="px-2.5 py-1 rounded-xl border text-xs font-extrabold transition shrink-0 ${
+                active ? 'bg-neonRose/25 border-neonRose text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+              }">
+              #${idx + 1} ${names}
+            </button>
+          `;
+        }).join('');
+
+        // 다각형 꼭짓점 계산 (삼각 3 / 사각 4 / 오각 5 / 육각 6, viewBox 580x400)
+        const cx = 290, cy = 202, rx = 195, ry = 138;
+        const pts = Array.from({ length: currentN }, (_, i) => {
+          const angle = -Math.PI / 2 + (2 * Math.PI * i) / currentN;
+          return {
+            x: Math.round(cx + rx * Math.cos(angle)),
+            y: Math.round(cy + ry * Math.sin(angle)),
+          };
+        });
+
+        let linesSvg = `
+          <defs>
+            <linearGradient id="multiStickGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF4D79" />
+              <stop offset="50%" stop-color="#FBBF24" />
+              <stop offset="100%" stop-color="#22D3EE" />
+            </linearGradient>
+          </defs>
+        `;
+
+        // 모든 활성 슬롯 간 멀티 시그널 작대기 연결선 그리기
+        for (let i = 0; i < currentN; i++) {
+          for (let j = i + 1; j < currentN; j++) {
+            const bothFilled = Boolean(multiSquad[i] && multiSquad[j]);
+            const isOuterRing = (j === i + 1) || (i === 0 && j === currentN - 1);
+            if (bothFilled) {
+              linesSvg += `
+                <line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[j].x}" y2="${pts[j].y}"
+                  stroke="${isOuterRing ? 'url(#multiStickGrad)' : 'rgba(34,211,238,0.35)'}"
+                  stroke-width="${isOuterRing ? '3' : '1.6'}"
+                  class="${isOuterRing ? '' : 'anim-dash'}" />
+              `;
+            } else if (isOuterRing) {
+              linesSvg += `
+                <line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[j].x}" y2="${pts[j].y}"
+                  stroke="rgba(148,163,184,0.22)" stroke-width="1.5" stroke-dasharray="5 5" />
+              `;
+            }
+          }
+        }
+
+        // 중앙 멀티 시그널 허브 배지
+        const centerHub = `
+          <rect x="${cx - 78}" y="${cy - 28}" width="156" height="56" rx="16" fill="#0F172A" stroke="#FBBF24" stroke-width="2" />
+          <text x="${cx}" y="${cy - 5}" text-anchor="middle" fill="#FBBF24" font-size="12" font-weight="900">${cfg.icon} ${currentN}인 멀티 시그널</text>
+          <text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">총 ${currentN}.0억 + 공용인프라</text>
+        `;
+
+        // 각 꼭짓점 교수 노드
+        const nodesSvg = pts.map((pt, idx) => {
+          const profId = multiSquad[idx];
+          const prof = profId ? byId(profId) : null;
+          if (!prof) {
+            return `
+              <g class="pulse-slot">
+                <rect x="${pt.x - 66}" y="${pt.y - 30}" width="132" height="60" rx="15" fill="#0F172A" stroke="#FF4D79" stroke-width="1.6" stroke-dasharray="5 4" />
+                <text x="${pt.x}" y="${pt.y - 4}" text-anchor="middle" fill="#FDA4AF" font-size="11" font-weight="800">+ 영입 슬롯 #${idx + 1}</text>
+                <text x="${pt.x}" y="${pt.y + 14}" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="700">아래 카드 클릭</text>
+              </g>
+            `;
+          }
+          const dom = DOM_STYLE[prof.domain];
+          return `
+            <g class="cursor-pointer" data-remove-squad="${prof.id}">
+              <rect x="${pt.x - 72}" y="${pt.y - 32}" width="144" height="64" rx="15" fill="#111C35" stroke="${dom.color}" stroke-width="2.5" />
+              <text x="${pt.x}" y="${pt.y - 13}" text-anchor="middle" fill="${dom.color}" font-size="9.5" font-weight="800">${dom.label} · 1.0억</text>
+              <text x="${pt.x}" y="${pt.y + 5}" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="900">${prof.name} 교수</text>
+              <text x="${pt.x}" y="${pt.y + 21}" text-anchor="middle" fill="#CBD5E1" font-size="9.5" font-weight="600">${prof.mod.slice(0, 12)}</text>
+            </g>
+          `;
+        }).join('');
+
+        document.getElementById('multiPolygonSvg').innerHTML = linesSvg + centerHub + nodesSvg;
+
+        // 미완성일 때 원클릭 자동 합류 도우미 표시
+        const helper = document.getElementById('multiHelperBar');
+        if (multiSquad.length < currentN) {
+          const need = currentN - multiSquad.length;
+          helper.innerHTML = `
+            <span class="text-rose-200 font-bold">⚡ 완성까지 <strong>${need}명</strong> 남았습니다!</span>
+            <button type="button" id="btnAutoCompleteSquad" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-neonRose to-goldSignal text-slate-950 text-xs font-black shadow">
+              ⚡ 추천 교수 자동 합류시켜 ${currentN}인 완성
+            </button>
+          `;
+        } else {
+          helper.innerHTML = `<span>💡 다각형 노드를 클릭하면 제외되며, 아래 교수님을 클릭하면 시그널 멤버가 즉시 교체됩니다.</span>`;
+        }
+
+        // 하단 12인 교수 로스터 그리드
+        document.getElementById('multiRosterGrid').innerHTML = faculty.map((p) => {
+          const dom = DOM_STYLE[p.domain];
+          const idx = multiSquad.indexOf(p.id);
+          const inSquad = idx !== -1;
+          return `
+            <div data-toggle-squad="${p.id}" class="prof-card rounded-2xl p-2.5 cursor-pointer select-none ${inSquad ? dom.activeBorder : 'border-slate-800'}">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold border ${dom.pill} truncate">${dom.label}</span>
+                ${inSquad
+                  ? `<span class="px-1.5 py-0.5 rounded-full bg-goldSignal text-slate-950 text-[9.5px] font-black">💘 #${idx + 1}</span>`
+                  : `<span class="text-[10px] font-bold text-slate-400">+시그널</span>`
+                }
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${p.name} <span class="text-[10px] font-normal text-slate-400">${p.dept.split('·')[0]}</span></div>
+              <div class="text-[10px] text-slate-300 truncate mt-0.5">${p.mod}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =====================================================================
+      // 10. 우측 패널 렌더링: 인원수별 전용 아키텍처 + 인당 1억 표 + 공용 인프라
+      // =====================================================================
+      function renderRightBlueprint() {
+        const container = document.getElementById('blueprintCard');
+        const activeIds = currentN === 2 ? inspectedPair2 : multiSquad;
+        const bp = generateBlueprint(activeIds, currentN);
+
+        if (bp.incomplete) {
+          container.innerHTML = `
+            <div class="py-10 text-center space-y-4">
+              <div class="text-4xl">${MODE_CFG[currentN].icon}</div>
+              <h3 class="text-base sm:text-lg font-black text-white">
+                ${currentN}인 멀티 시그널 완성을 위해 <span class="text-neonRose">${bp.needed}명</span>을 더 선택해 주세요!
+              </h3>
+              <p class="text-xs text-slate-400">좌측 교수진 카드를 클릭하거나 아래 자동 완성 버튼을 누르면 즉시 ${currentN}.0억 원 융합 기획안이 생성됩니다.</p>
+              <button type="button" data-quick-fill="1" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-neonRose to-goldSignal text-slate-950 text-xs sm:text-sm font-black shadow-lg">
+                ⚡ 추천 교수 자동 합류시켜 ${currentN}인 완성하기
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const archHeadingByN = {
+          2: '⚡ [2인 전용] 1:1 직결 인터페이스 규격 & 6개월 급속 PoC 검증안',
+          3: '🔺 [3인 전용] 삼각 시그널 폐루프(Closed-Loop) 순환 프로토콜',
+          4: '💠 [4인 전용] 2×2 서브시스템 통합 매트릭스 & 현장 트러블슈팅 설계',
+          5: '🌟 [5인 전용] 5단계 피지컬 AI 전주기 파이프라인 & 시스템 통합(SI) 로드맵',
+          6: '👑 [6인 전용] 원천코어 3인 × 실증확산 3인 듀얼 트랙 거버넌스 & 오픈 벤치마크',
+        };
+
+        container.innerHTML = `
+          <!-- 1. 상단 배지 & 점수 -->
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-neonRose/20 text-rose-200 border border-neonRose/40">
+                  ${MODE_CFG[bp.n].icon} ${MODE_CFG[bp.n].badge}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                  ${bp.track}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${bp.fromDb ? 'bg-amber-400/20 text-goldSignal border border-amber-400/40' : 'bg-cyan-500/15 text-cyan-200 border border-cyan-400/30'}">
+                  ${bp.fromDb ? '★ NRL 검증 15선 DB' : '⚙️ 실시간 시그널 합성'}
+                </span>
+              </div>
+              <h3 class="text-base sm:text-lg font-black text-white leading-snug">${bp.title}</h3>
+            </div>
+            <div class="bg-slate-900 border border-slate-700 rounded-2xl px-3 py-1.5 text-right shrink-0">
+              <span class="block text-[10px] font-bold text-slate-400">시그널 궁합</span>
+              <span class="text-xl font-black text-goldSignal">${bp.score}<span class="text-xs text-slate-400">점</span></span>
+            </div>
+          </div>
+
+          <!-- 2. 예산 하이라이트 박스 (인당 1억 × N명 + 공용 인프라) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-slate-900/95 border border-amber-400/40">
+              <div class="text-[10.5px] font-extrabold text-goldSignal">💰 현금 연구비 (인당 1.0억 고정)</div>
+              <div class="text-lg font-black text-white mt-0.5">총 ${bp.n}.0억 원 <span class="text-xs font-semibold text-slate-300">(1.0억 × ${bp.n}명)</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">참여교수 연구실별 독립 모듈 개발비</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-indigo-950/40 border border-cyan-400/40">
+              <div class="text-[10.5px] font-extrabold text-elecCyan">🏗️ 현물/인프라 추가 매칭</div>
+              <div class="text-lg font-black text-cyan-200 mt-0.5">+ NRL 공용 인프라 ${bp.infras.length}종</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 truncate">${bp.infras.map((x) => x.icon + x.name.split(' ')[1]).join(' · ')}</div>
+            </div>
+          </div>
+
+          <!-- 3. 사랑의 작대기 시그널 케미 & 실제 결합 구조 -->
+          <div class="p-3.5 rounded-2xl bg-rose-950/20 border border-neonRose/30 space-y-1.5">
+            <div class="text-xs font-extrabold text-rose-300">💘 사랑의 작대기 시그널 케미 &amp; 실제 결합 구조</div>
+            <p class="text-xs font-bold text-amber-200">${bp.chem}</p>
+            <p class="text-xs text-slate-200 leading-relaxed">${bp.summary}</p>
+          </div>
+
+          <!-- 4. 인원수별 전용 아키텍처 섹션 -->
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-cyan-400/30 space-y-1.5">
+            <div class="text-xs font-extrabold text-elecCyan">${archHeadingByN[bp.n]}</div>
+            <p class="text-xs text-slate-200 leading-relaxed">${bp.detailSpec}</p>
+          </div>
+
+          <!-- 5. 인당 1억 원 연구비 배분 & 교수별 전담 모듈 표 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-white">💳 인당 1.0억 원 연구비 배분 &amp; 교수별 입출력(I/O) 명세</span>
+              <span class="text-[11px] font-extrabold text-goldSignal">합계 ${bp.n}.0억 원</span>
+            </div>
+            <div class="space-y-1.5">
+              ${bp.members.map((m) => `
+                <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start justify-between gap-2">
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="w-2 h-2 rounded-full" style="background:${DOM_STYLE[m.domain].color}"></span>
+                      <span class="text-xs font-extrabold text-white">${m.name} 교수</span>
+                      <span class="text-[10.5px] font-semibold text-rose-200">[${m.mod}]</span>
+                    </div>
+                    <div class="text-[11px] text-cyan-200">🔌 연계 I/O: ${m.io}</div>
+                    <div class="text-[10.5px] text-slate-400">💼 집행계획: ${m.plan}</div>
+                  </div>
+                  <span class="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-goldSignal text-xs font-black shrink-0">1.0억</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 6. 조합 맞춤형 NRL 2.0 공용 연구 인프라 지원 내역 -->
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-emMed">🏗️ 조합 맞춤형 NRL 2.0 공용 연구 인프라 지원 패키지 (${bp.infras.length}종)</div>
+            <div class="space-y-1.5">
+              ${bp.infras.map((inf) => `
+                <div class="p-3 rounded-2xl bg-emerald-950/20 border border-emerald-400/25 space-y-1">
+                  <div class="text-xs font-extrabold text-white">${inf.icon} ${inf.name}</div>
+                  <div class="text-[11px] text-slate-300">장비·지원: ${inf.spec}</div>
+                  <div class="text-[10.5px] text-emerald-300">기대효과: ${inf.benefit}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 7. 클립보드 복사 버튼 -->
+          <button type="button" id="btnCopySummary" class="w-full py-3 rounded-2xl bg-gradient-to-r from-neonRose via-pink-600 to-purple-600 hover:opacity-95 text-white text-xs sm:text-sm font-black shadow-lg active:scale-[0.99] transition">
+            📋 이 융합 기획안 (${bp.n}.0억 + 공용인프라 ${bp.infras.length}종) 클립보드 복사
+          </button>
+        `;
+      }
+
+      // =====================================================================
+      // 11. TAB 2 (15선 DB 아카이브) & TAB 3 (6대 공용 인프라 안내) 렌더링
+      // =====================================================================
+      function renderDbArchive() {
+        const list = SIGNAL_DB.filter((d) => dbFilter === 'ALL' || String(d.n) === dbFilter);
+        document.getElementById('dbArchiveGrid').innerHTML = list.map((item) => {
+          const names = item.members.map((id) => byId(id)?.name).join(' · ');
+          return `
+            <div class="glass-box rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 border border-slate-800 hover:border-neonRose/50 transition">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-neonRose/20 text-rose-200 border border-neonRose/30">
+                    ${MODE_CFG[item.n].icon} ${item.n}인 · ${item.n}.0억+인프라
+                  </span>
+                  <span class="text-xs font-black text-goldSignal">${item.score}점</span>
+                </div>
+                <div class="text-[11px] font-bold text-indigo-300">${item.track}</div>
+                <h3 class="text-sm sm:text-base font-black text-white leading-snug">${item.title}</h3>
+                <p class="text-xs font-bold text-rose-200">${item.chem}</p>
+                <p class="text-xs text-slate-300 leading-relaxed">${item.summary}</p>
+              </div>
+              <div class="pt-3 border-t border-slate-800 space-y-2.5">
+                <div class="text-[11px] font-extrabold text-cyan-200">참여교수: ${names}</div>
+                <button type="button" data-load-db="${item.id}" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-neonRose hover:text-white border border-slate-700 text-xs font-extrabold text-slate-200 transition">
+                  💘 매칭 보드로 불러오기
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderInfraGuide() {
+        document.getElementById('infraGuideGrid').innerHTML = Object.values(SHARED_INFRA).map((inf) => `
+          <div class="glass-box rounded-3xl p-5 space-y-2.5 border border-slate-800">
+            <div class="text-2xl">${inf.icon}</div>
+            <h3 class="text-sm sm:text-base font-black text-white">${inf.name}</h3>
+            <div class="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-[11px] font-bold text-goldSignal inline-block">
+              🔓 배정 조건: ${inf.cond}
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed"><strong>핵심 장비·구성:</strong> ${inf.spec}</p>
+            <p class="text-xs text-emerald-300 leading-relaxed"><strong>실질 혜택:</strong> ${inf.benefit}</p>
+          </div>
+        `).join('');
+      }
+
+      // =====================================================================
+      // 12. 통합 리렌더링 함수
+      // =====================================================================
+      function syncUI() {
+        // 탭 전환 표시
+        document.getElementById('tabMatch').classList.toggle('hidden', activeTab !== 'match');
+        document.getElementById('tabDb').classList.toggle('hidden', activeTab !== 'db');
+        document.getElementById('tabInfra').classList.toggle('hidden', activeTab !== 'infra');
+
+        document.querySelectorAll('.main-tab').forEach((btn) => {
+          const on = btn.dataset.mainTab === activeTab;
+          btn.className = on
+            ? 'main-tab px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold bg-gradient-to-r from-neonRose to-pink-600 text-white shadow truncate'
+            : 'main-tab px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold text-slate-300 hover:text-white truncate';
+        });
+
+        if (activeTab === 'match') {
+          renderHeadcountButtons();
+          const is2 = currentN === 2;
+          document.getElementById('pane2Stick').classList.toggle('hidden', !is2);
+          document.getElementById('paneMultiSignal').classList.toggle('hidden', is2);
+          if (is2) render2StickPane();
+          else renderMultiSignalPane();
+          renderRightBlueprint();
+        } else if (activeTab === 'db') {
+          renderDbArchive();
+        } else {
+          renderInfraGuide();
+        }
+      }
+
+      // =====================================================================
+      // 13. 전체 클릭 이벤트 위임 (100% 무결점 응답 보장)
+      // =====================================================================
+      document.addEventListener('click', (e) => {
+        // 1) 상단 메인 탭 전환
+        const tabBtn = e.target.closest('[data-main-tab]');
+        if (tabBtn) {
+          activeTab = tabBtn.dataset.mainTab;
+          syncUI();
+          return;
+        }
+
+        // 2) 인원수 선택 (2인 ~ 6인)
+        const hcBtn = e.target.closest('[data-hc]');
+        if (hcBtn) {
+          const nextN = Number(hcBtn.dataset.hc);
+          currentN = nextN;
+          pendingShooterId = null;
+          if (nextN >= 3) {
+            const topPreset = SIGNAL_DB.find((d) => d.n === nextN);
+            if (topPreset) multiSquad = [...topPreset.members];
+          }
+          syncUI();
+          toast(`${MODE_CFG[nextN].icon} ${nextN}인 모드 (${nextN}.0억 + 공용인프라) 전환!`);
+          return;
+        }
+
+        // 3) 2인 사랑의 작대기: 교수 카드 클릭 (작대기 발사 & 우측 기획서 연동)
+        const stickProfEl = e.target.closest('[data-stick-prof]');
+        if (stickProfEl) {
+          const clickedId = stickProfEl.dataset.stickProf;
+          const clickedProf = byId(clickedId);
+          if (!pendingShooterId) {
+            pendingShooterId = clickedId;
+            syncUI();
+            return;
+          }
+          if (pendingShooterId === clickedId) {
+            pendingShooterId = null;
+            syncUI();
+            return;
+          }
+          const shooter = byId(pendingShooterId);
+          if (shooter.side === clickedProf.side) {
+            // 같은 열 클릭 시 발사자 변경
+            pendingShooterId = clickedId;
+            syncUI();
+            return;
+          }
+          // 반대편 클릭 -> 사랑의 작대기 연결!
+          stickMap[pendingShooterId] = clickedId;
+          inspectedPair2 = [pendingShooterId, clickedId];
+          const isMutualNow = stickMap[clickedId] === pendingShooterId;
+          pendingShooterId = null;
+          syncUI();
+          if (!blindMode2 && isMutualNow) {
+            shootConfetti();
+            toast(`💘 찌릿! ${shooter.name} ↔ ${clickedProf.name} 쌍방 사랑의 작대기 성사! (2.0억+인프라)`);
+          } else {
+            toast(`🏹 ${shooter.name} → ${clickedProf.name} 사랑의 작대기 발사!`);
+          }
+          return;
+        }
+
+        // 4) 2인 중앙 💘 하트 배지 클릭 또는 베스트 커플 프리셋 클릭
+        const heartEl = e.target.closest('[data-heart-pair]');
+        if (heartEl) {
+          inspectedPair2 = heartEl.dataset.heartPair.split(',');
+          syncUI();
+          toast('💘 성사된 커플의 2.0억 융합 기획안을 우측에 불러왔습니다.');
+          return;
+        }
+        const pairPresetEl = e.target.closest('[data-pair-preset]');
+        if (pairPresetEl) {
+          const [a, b] = pairPresetEl.dataset.pairPreset.split(',');
+          stickMap[a] = b; stickMap[b] = a;
+          inspectedPair2 = [a, b];
+          blindMode2 = false;
+          syncUI();
+          shootConfetti();
+          return;
+        }
+
+        // 5) 2인 툴바 버튼들 (랜덤 / 블라인드 / 초기화 / 최종결과 모달)
+        if (e.target.closest('#btnRandomStick2')) {
+          const lefts = faculty.filter((f) => f.side === 'L');
+          const rights = faculty.filter((f) => f.side === 'R');
+          stickMap = {};
+          lefts.forEach((l) => { stickMap[l.id] = rights[Math.floor(Math.random() * rights.length)].id; });
+          rights.forEach((r) => { stickMap[r.id] = lefts[Math.floor(Math.random() * lefts.length)].id; });
+          // 최소 2커플 성사 보장하여 재미 극대화
+          stickMap[rights[0].id] = lefts[0].id; stickMap[lefts[0].id] = rights[0].id;
+          inspectedPair2 = [lefts[0].id, rights[0].id];
+          pendingShooterId = null;
+          syncUI();
+          toast('🎲 랜덤 사랑의 작대기가 발사되었습니다!');
+          return;
+        }
+        if (e.target.closest('#btnBlindStick2')) {
+          blindMode2 = !blindMode2;
+          syncUI();
+          toast(blindMode2 ? '🙈 블라인드 모드 ON! 최종 결과에서 공개해 보세요.' : '👀 블라인드 해제! 작대기가 공개됩니다.');
+          return;
+        }
+        if (e.target.closest('#btnResetStick2')) {
+          stickMap = {};
+          pendingShooterId = null;
+          syncUI();
+          toast('🔄 모든 작대기를 초기화했습니다. 새로 연결해 보세요!');
+          return;
+        }
+        if (e.target.closest('#btnResultModal2')) {
+          blindMode2 = false;
+          syncUI();
+          openStickResultModal();
+          return;
+        }
+
+        // 6) 3~6인 멀티 시그널 프리셋 / 노드 제거 / 로스터 클릭 / 랜덤 / 자동완성
+        const mPresetEl = e.target.closest('[data-multi-preset]');
+        if (mPresetEl) {
+          const found = SIGNAL_DB.find((d) => d.id === mPresetEl.dataset.multiPreset);
+          if (found) {
+            multiSquad = [...found.members];
+            syncUI();
+            shootConfetti();
+          }
+          return;
+        }
+        const remEl = e.target.closest('[data-remove-squad]');
+        if (remEl) {
+          multiSquad = multiSquad.filter((id) => id !== remEl.dataset.removeSquad);
+          syncUI();
+          return;
+        }
+        const togEl = e.target.closest('[data-toggle-squad]');
+        if (togEl) {
+          const pid = togEl.dataset.toggleSquad;
+          if (multiSquad.includes(pid)) {
+            multiSquad = multiSquad.filter((id) => id !== pid);
+          } else if (multiSquad.length < currentN) {
+            multiSquad.push(pid);
+            if (multiSquad.length === currentN) shootConfetti();
+          } else {
+            // 정원이 찼을 때 클릭하면 가장 먼저 들어온 멤버와 매끄럽게 교체!
+            const dropped = byId(multiSquad[0])?.name;
+            multiSquad = [...multiSquad.slice(1), pid];
+            toast(`🔄 ${dropped} 교수님 대신 ${byId(pid)?.name} 교수님이 시그널에 합류했습니다!`);
+          }
+          syncUI();
+          return;
+        }
+        if (e.target.closest('#btnEmptySquad')) {
+          multiSquad = [];
+          syncUI();
+          return;
+        }
+        if (e.target.closest('#btnRandomMulti')) {
+          const shuffled = [...faculty].sort(() => Math.random() - 0.5);
+          multiSquad = shuffled.slice(0, currentN).map((f) => f.id);
+          syncUI();
+          shootConfetti();
+          toast(`🎲 ${currentN}인 랜덤 멀티 시그널이 결성되었습니다!`);
+          return;
+        }
+        if (e.target.closest('#btnAutoCompleteSquad') || e.target.closest('[data-quick-fill]')) {
+          const curDoms = new Set(multiSquad.map((id) => byId(id)?.domain));
+          const pool = faculty.filter((f) => !multiSquad.includes(f.id)).sort((a, b) => {
+            return (curDoms.has(a.domain) ? 1 : 0) - (curDoms.has(b.domain) ? 1 : 0);
+          });
+          while (multiSquad.length < currentN && pool.length > 0) {
+            multiSquad.push(pool.shift().id);
+          }
+          syncUI();
+          shootConfetti();
+          toast(`⚡ 도메인 밸런스 최적 교수진이 자동 합류하여 ${currentN}인 시그널 완성!`);
+          return;
+        }
+
+        // 7) 클립보드 복사
+        if (e.target.closest('#btnCopySummary')) {
+          const ids = currentN === 2 ? inspectedPair2 : multiSquad;
+          const bp = generateBlueprint(ids, currentN);
+          if (!bp.incomplete) {
+            const txt = [
+              `[SNU 로보틱스 NRL 2.0 - ${MODE_CFG[bp.n].badge}]`,
+              `■ 과제명: ${bp.title} (${bp.track}, 궁합 ${bp.score}점)`,
+              `■ 참여교수(${bp.n}인): ${bp.members.map((m) => `${m.name}(${m.mod})`).join(', ')}`,
+              `■ 직접 연구비: 총 ${bp.n}.0억 원 (인당 1.0억 × ${bp.n}명)`,
+              `■ NRL 공용 인프라: ${bp.infras.map((x) => x.name).join(' / ')}`,
+              `■ 핵심 결합 아키텍처: ${bp.detailSpec}`,
+            ].join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(() => toast('📋 융합 기획안이 클립보드에 복사되었습니다!'));
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = txt; document.body.appendChild(ta); ta.select();
+              document.execCommand('copy'); ta.remove();
+              toast('📋 융합 기획안이 클립보드에 복사되었습니다!');
+            }
+          }
+          return;
+        }
+
+        // 8) DB 탭 필터 & 매칭 보드로 불러오기
+        const dbfBtn = e.target.closest('[data-db-filter]');
+        if (dbfBtn) {
+          dbFilter = dbfBtn.dataset.dbFilter;
+          document.querySelectorAll('.db-filter-btn').forEach((b) => {
+            const on = b.dataset.dbFilter === dbFilter;
+            b.className = on
+              ? 'db-filter-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-neonRose text-white'
+              : 'db-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300';
+          });
+          renderDbArchive();
+          return;
+        }
+        const loadDbBtn = e.target.closest('[data-load-db]');
+        if (loadDbBtn) {
+          const item = SIGNAL_DB.find((d) => d.id === loadDbBtn.dataset.loadDb);
+          if (item) {
+            activeTab = 'match';
+            currentN = item.n;
+            if (item.n === 2) {
+              const [a, b] = item.members;
+              stickMap[a] = b; stickMap[b] = a;
+              inspectedPair2 = [a, b];
+              blindMode2 = false;
+            } else {
+              multiSquad = [...item.members];
+            }
+            syncUI();
+            shootConfetti();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            toast(`💘 [${item.n}인 검증 과제]가 매칭 보드에 적용되었습니다!`);
+          }
+          return;
+        }
+
+        // 9) 모달 열기 / 닫기
+        if (e.target.closest('#btnOpenAddMobile') || e.target.closest('#btnOpenAddDesktop')) {
+          const m = document.getElementById('modalAddProf');
+          m.classList.remove('hidden'); m.classList.add('flex');
+          return;
+        }
+        const closeBtn = e.target.closest('[data-close]');
+        if (closeBtn) {
+          const m = document.getElementById(closeBtn.dataset.close);
+          m.classList.add('hidden'); m.classList.remove('flex');
+          return;
+        }
+      });
+
+      // 2인 사랑의 작대기 최종 결과 & 고독정식 모달 렌더링
+      function openStickResultModal() {
+        const couples = [];
+        const matchedSet = new Set();
+        const seen = new Set();
+
+        Object.entries(stickMap).forEach(([a, b]) => {
+          if (b && stickMap[b] === a) {
+            const k = [a, b].sort().join('|');
+            if (!seen.has(k)) {
+              seen.add(k);
+              couples.push([a, b]);
+              matchedSet.add(a); matchedSet.add(b);
+            }
+          }
+        });
+
+        const solos = faculty.filter((f) => !matchedSet.has(f.id));
+        if (couples.length > 0) shootConfetti();
+
+        const modalBody = document.getElementById('modalStickResultBody');
+        modalBody.innerHTML = `
+          <div class="space-y-3">
+            <h4 class="text-sm font-black text-goldSignal">💘 쌍방 시그널 성사 커플 (${couples.length}팀 · 각 2.0억 원 + 공용인프라 확정!)</h4>
+            ${couples.length === 0
+              ? `<div class="p-5 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-400 text-center">아직 성사된 쌍방 커플이 없습니다! 양쪽에서 서로에게 작대기를 쏴주세요.</div>`
+              : couples.map(([a, b]) => {
+                  const bp = generateBlueprint([a, b], 2);
+                  return `
+                    <div class="p-4 rounded-2xl bg-rose-950/25 border border-neonRose/40 space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-sm font-black text-white">💘 ${byId(a)?.name} 교수 ↔ ${byId(b)?.name} 교수</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-goldSignal text-slate-950 text-[11px] font-black">2.0억 + 인프라 ${bp.infras.length}종</span>
+                      </div>
+                      <div class="text-xs font-extrabold text-cyan-200">${bp.title}</div>
+                      <div class="text-[11px] text-slate-300">${bp.detailSpec}</div>
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+
+          <div class="space-y-2.5 pt-3 border-t border-slate-800">
+            <h4 class="text-sm font-black text-slate-300">🍜 아쉽게 엇갈린 고독정식 라운지 (${solos.length}인 — 3~6인 멀티 시그널에서 영입 대기 중!)</h4>
+            <div class="flex flex-wrap gap-2">
+              ${solos.map((s) => `
+                <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">
+                  🥢 ${s.name} 교수 <span class="text-[10px] text-slate-400">(${s.mod})</span>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const m = document.getElementById('modalStickResult');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+
+      // 신규 교수님 추가 폼 처리
+      document.getElementById('formAddProf').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const side = e.target.elements.side.value;
+        const domain = document.getElementById('addDomain').value;
+        const name = document.getElementById('addName').value.trim();
+        const dept = document.getElementById('addDept').value.trim();
+        const mod = document.getElementById('addMod').value.trim();
+        const io = document.getElementById('addIo').value.trim();
+        if (!name) return;
+
+        const newId = 'prof_' + Date.now();
+        faculty.push({
+          id: newId, side, domain, name, dept, mod, io,
+          plan: `${mod} 핵심 모듈 개발 및 연구원 인건비 (1.0억)`,
+        });
+        e.target.reset();
+        const m = document.getElementById('modalAddProf');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        syncUI();
+        toast(`🎉 ${name} 교수님이 NRL 2.0 매칭 로스터에 합류하셨습니다!`);
+      });
+
+      // 창 크기 변경 및 레이아웃 변화 시 2인 작대기 SVG 정밀 재계산
+      window.addEventListener('resize', () => requestAnimationFrame(draw2StickArrows));
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => requestAnimationFrame(draw2StickArrows));
+        ro.observe(document.getElementById('stickBoardWrap'));
+      }
+
+      // 초기 구동
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
